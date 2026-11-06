@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team 7 - Employee Reporting Dashboard</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+    }
+    html, body, div, span, table, th, td, tr, input, select, button { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 28px; line-height: 1.5; }
+    .header { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; padding: 24px 30px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .header h1 { font-size: 24px; font-weight: 700; }
+    .header p { opacity: 0.9; margin-top: 6px; font-size: 14px; }
+    .team-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 9999px; font-size: 12px; margin-top: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card h3 { font-size: 13px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; letter-spacing: 0.05em; }
+    .card .value { font-size: 26px; font-weight: 700; color: var(--primary); margin-top: 8px; }
+    .controls { background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .controls input, .controls select, .controls button { padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; }
+    .controls input { flex: 1; min-width: 220px; }
+    .controls select { min-width: 160px; background: white; }
+    .controls button { background: var(--primary); color: white; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
+    .controls button:hover { background: var(--primary-light); }
+    .table-container { background: var(--surface); border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { background: #f1f5f9; padding: 14px 18px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 14px 18px; font-size: 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: #f8fafc; }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+    .highlight { font-weight: 600; color: var(--success); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .dept-it { background: #dbeafe; color: #1e40af; }
+    .dept-finance { background: #dcfce7; color: #166534; }
+    .dept-hr { background: #fef3c7; color: #92400e; }
+    .dept-engineering { background: #f3e8ff; color: #6b21a8; }
+    .dept-operations { background: #ffedd5; color: #9a3412; }
+    .pagination { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--surface); border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; }
+    .pagination button { padding: 8px 14px; border: 1px solid var(--border); background: white; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>SEC Team 7: Employee & Salary Reporting Dashboard</h1>
+    <p>Angular TS Custom Reusable Pipes (Pure/Impure, Chaining, Formatting) & Node JS Backend</p>
+    <div class="team-badge">Team 7: Divyadarshini V | Divyadharshiny S P | Gopiram R | Harish S | Jones Martina</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Filtered Employees</h3>
+      <div class="value" id="kpiCount">0</div>
+    </div>
+    <div class="card">
+      <h3>Filtered Total Payroll</h3>
+      <div class="value" id="kpiPayroll">₹ 0</div>
+    </div>
+    <div class="card">
+      <h3>Filtered Average Salary</h3>
+      <div class="value" id="kpiAvg">₹ 0</div>
+    </div>
+    <div class="card">
+      <h3>Active Departments</h3>
+      <div class="value" id="kpiDepts">0</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search by name, role, email (e.g., Arun)..." onkeydown="if(event.key==='Enter') applyFilters()">
+    <select id="deptSelect">
+      <option value="ALL">All Departments</option>
+      <option value="IT">IT</option>
+      <option value="Finance">Finance</option>
+      <option value="HR">HR</option>
+      <option value="Engineering">Engineering</option>
+      <option value="Operations">Operations</option>
+    </select>
+    <select id="sortSelect">
+      <option value="salary_desc">Salary (Highest to Lowest)</option>
+      <option value="salary_asc">Salary (Lowest to Highest)</option>
+      <option value="name_asc">Name (A-Z)</option>
+      <option value="joinDate_desc">Join Date (Newest First)</option>
+    </select>
+    <select id="limitSelect">
+      <option value="5">5 per page</option>
+      <option value="10" selected>10 per page</option>
+      <option value="20">20 per page</option>
+    </select>
+    <button id="applyFilterBtn" onclick="applyFilters()">Apply Filter</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Employee Name</th>
+          <th>Department</th>
+          <th>Role</th>
+          <th>Join Date (Chained)</th>
+          <th class="numeric">Base Salary</th>
+          <th class="numeric">Total Comp (+12% Chained)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <span id="pageInfo">Showing page 1 of 1</span>
+    <div>
+      <button id="prevBtn" onclick="changePage(-1)" disabled>Previous</button>
+      <button id="nextBtn" onclick="changePage(1)" disabled>Next</button>
+    </div>
+  </div>
+
+  <script>
+    const RAW_EMPLOYEES = [
+      { id: 101, name: "Arun Kumar", department: "IT", role: "Full Stack Engineer", salary: 85000, joinDate: "2021-03-15", status: "Active", email: "arun.kumar@company.com" },
+      { id: 102, name: "Priya Sharma", department: "IT", role: "DevOps Engineer", salary: 92000, joinDate: "2020-07-10", status: "Active", email: "priya.sharma@company.com" },
+      { id: 103, name: "Rajesh Patel", department: "Finance", role: "Financial Analyst", salary: 78000, joinDate: "2019-11-01", status: "Active", email: "rajesh.patel@company.com" },
+      { id: 104, name: "Sneha Reddy", department: "HR", role: "HR Specialist", salary: 65000, joinDate: "2022-01-20", status: "Active", email: "sneha.reddy@company.com" },
+      { id: 105, name: "Vikram Singh", department: "IT", role: "Cloud Architect", salary: 125000, joinDate: "2018-05-12", status: "Active", email: "vikram.singh@company.com" },
+      { id: 106, name: "Ananya Verma", department: "Finance", role: "Accounts Manager", salary: 95000, joinDate: "2020-02-18", status: "Active", email: "ananya.verma@company.com" },
+      { id: 107, name: "Arun Swaminathan", department: "Operations", role: "Operations Lead", salary: 74000, joinDate: "2021-09-05", status: "Active", email: "arun.s@company.com" },
+      { id: 108, name: "Divya Karthik", department: "IT", role: "QA Lead", salary: 88000, joinDate: "2019-08-25", status: "Active", email: "divya.k@company.com" },
+      { id: 109, name: "Harish Sundaram", department: "Engineering", role: "Systems Engineer", salary: 82000, joinDate: "2021-06-30", status: "Active", email: "harish.s@company.com" },
+      { id: 110, name: "Gopiram Raman", department: "Engineering", role: "Backend Developer", salary: 90000, joinDate: "2020-10-14", status: "Active", email: "gopiram.r@company.com" },
+      { id: 111, name: "Bhavya Chandran", department: "HR", role: "Recruiter", salary: 62000, joinDate: "2022-04-11", status: "Active", email: "bhavya.c@company.com" },
+      { id: 112, name: "Dinesh Kumar", department: "Operations", role: "Logistics Analyst", salary: 71000, joinDate: "2021-12-01", status: "Active", email: "dinesh.k@company.com" },
+      { id: 113, name: "Jones Martina", department: "IT", role: "Tech Lead", salary: 130000, joinDate: "2017-09-18", status: "Active", email: "jones.m@company.com" },
+      { id: 114, name: "Kavitha Murugan", department: "Finance", role: "Tax Consultant", salary: 86000, joinDate: "2020-04-22", status: "Active", email: "kavitha.m@company.com" },
+      { id: 115, name: "Suresh Raina", department: "Engineering", role: "Frontend Developer", salary: 81000, joinDate: "2022-08-01", status: "Active", email: "suresh.r@company.com" }
+    ];
+
+    class CurrencyFormatPipe {
+      transform(val, currency = "INR") {
+        if (val === null || val === undefined || isNaN(val)) return "-";
+        const symbol = currency === "USD" ? "$" : (currency === "EUR" ? "€" : "₹");
+        return symbol + " " + Number(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+    }
+
+    class DateFormatPipe {
+      transform(val, format = "medium") {
+        if (!val) return "-";
+        const d = new Date(val);
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const day = String(d.getDate()).padStart(2, "0");
+        return day + " " + months[d.getMonth()] + " " + d.getFullYear();
+      }
+    }
+
+    class TextTransformPipe {
+      transform(val, op = "titlecase") {
+        if (!val) return "";
+        const str = String(val);
+        if (op === "uppercase") return str.toUpperCase();
+        if (op === "lowercase") return str.toLowerCase();
+        return str.toLowerCase().split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      }
+    }
+
+    class BonusCalculatorPipe {
+      transform(val, pct = 12) {
+        const num = Number(val) || 0;
+        return num + (num * pct) / 100;
+      }
+    }
+
+    class EmployeeFilterPipe {
+      transform(list, search, dept) {
+        return list.filter(emp => {
+          if (dept && dept !== "ALL" && emp.department.toLowerCase() !== dept.toLowerCase()) return false;
+          if (search && search.trim() !== "") {
+            const q = search.toLowerCase().trim();
+            const matches = emp.name.toLowerCase().includes(q) || emp.role.toLowerCase().includes(q) || emp.email.toLowerCase().includes(q);
+            if (!matches) return false;
+          }
+          return true;
+        });
+      }
+    }
+
+    class EmployeeSortPipe {
+      transform(list, sortBy, order) {
+        const sorted = [...list];
+        const mult = order === "desc" ? -1 : 1;
+        sorted.sort((a, b) => {
+          const valA = a[sortBy];
+          const valB = b[sortBy];
+          if (typeof valA === "number" && typeof valB === "number") return (valA - valB) * mult;
+          return String(valA).localeCompare(String(valB)) * mult;
+        });
+        return sorted;
+      }
+    }
+
+    const currencyPipe = new CurrencyFormatPipe();
+    const datePipe = new DateFormatPipe();
+    const textPipe = new TextTransformPipe();
+    const bonusPipe = new BonusCalculatorPipe();
+    const filterPipe = new EmployeeFilterPipe();
+    const sortPipe = new EmployeeSortPipe();
+
+    let appliedFiltersState = {
+      search: "",
+      dept: "ALL",
+      sortBy: "salary",
+      order: "desc",
+      limit: 10
+    };
+
+    let currentPage = 1;
+
+    function applyFilters() {
+      const search = document.getElementById("searchInput").value;
+      const dept = document.getElementById("deptSelect").value;
+      const sortVal = document.getElementById("sortSelect").value;
+      const limit = parseInt(document.getElementById("limitSelect").value, 10);
+      const [sortBy, order] = sortVal.split("_");
+
+      appliedFiltersState = {
+        search,
+        dept,
+        sortBy,
+        order,
+        limit
+      };
+
+      currentPage = 1;
+      render();
+    }
+
+    function render() {
+      const filtered = filterPipe.transform(RAW_EMPLOYEES, appliedFiltersState.search, appliedFiltersState.dept);
+      const sorted = sortPipe.transform(filtered, appliedFiltersState.sortBy, appliedFiltersState.order);
+
+      const total = sorted.length;
+      const limit = appliedFiltersState.limit;
+      const totalPages = Math.ceil(total / limit) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * limit;
+      const paged = sorted.slice(start, start + limit);
+
+      const totalPayroll = filtered.reduce((sum, e) => sum + e.salary, 0);
+      const avgSalary = filtered.length > 0 ? Math.round(totalPayroll / filtered.length) : 0;
+      const uniqueDepts = new Set(filtered.map(e => e.department)).size;
+
+      document.getElementById("kpiCount").innerText = filtered.length;
+      document.getElementById("kpiPayroll").innerText = currencyPipe.transform(totalPayroll);
+      document.getElementById("kpiAvg").innerText = currencyPipe.transform(avgSalary);
+      document.getElementById("kpiDepts").innerText = uniqueDepts;
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = paged.map(emp => {
+        const chainedDate = textPipe.transform(datePipe.transform(emp.joinDate, "medium"), "uppercase");
+        const chainedComp = currencyPipe.transform(bonusPipe.transform(emp.salary, 12));
+        const formattedSalary = currencyPipe.transform(emp.salary);
+        const deptUpper = textPipe.transform(emp.department, "uppercase");
+
+        return `<tr>
+          <td>${emp.id}</td>
+          <td><strong>${textPipe.transform(emp.name, "titlecase")}</strong></td>
+          <td><span class="badge dept-${emp.department.toLowerCase()}">${deptUpper}</span></td>
+          <td>${textPipe.transform(emp.role, "titlecase")}</td>
+          <td>${chainedDate}</td>
+          <td class="numeric">${formattedSalary}</td>
+          <td class="numeric highlight">${chainedComp}</td>
+          <td><span class="badge" style="background:#e0f2fe;color:#0369a1;">${emp.status}</span></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("pageInfo").innerText = `Showing page ${currentPage} of ${totalPages} (${total} total records)`;
+      document.getElementById("prevBtn").disabled = currentPage <= 1;
+      document.getElementById("nextBtn").disabled = currentPage >= totalPages;
+    }
+
+    function changePage(delta) {
+      currentPage += delta;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

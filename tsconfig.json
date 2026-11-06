@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "module1_backend_api.ts",
+    "module2_formatting_pipes.ts",
+    "module3_filter_sort_pipes.ts",
+    "module4_chaining_reporting.ts",
+    "module5_reporting_dashboard.ts",
+    "run_all_modules.ts",
+    "start_server.ts"
+  ]
+}
