@@ -1,15 +1,15 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { Employee } from "./employee.model";
-import { EmployeeDatePipe, SalaryPipe, TitlecaseTextPipe } from "./pipes";
+import { BonusPipe, EmployeeDatePipe, SalaryPipe, TitlecaseTextPipe } from "./pipes";
 
 @Component({
   selector: "app-employee-table",
   standalone: true,
-  imports: [SalaryPipe, EmployeeDatePipe, TitlecaseTextPipe],
+  imports: [SalaryPipe, EmployeeDatePipe, TitlecaseTextPipe, BonusPipe],
   template: `
     <table>
       <thead>
-        <tr><th>Select</th><th>ID</th><th>Name</th><th>Department</th><th>Role</th><th>Salary</th><th>Joining date</th></tr>
+        <tr><th>Select</th><th>ID</th><th>Name</th><th>Department</th><th>Role</th><th>Salary</th><th>Total compensation</th><th>Joining date</th></tr>
       </thead>
       <tbody>
         @for (employee of employees; track employee.id) {
@@ -20,10 +20,11 @@ import { EmployeeDatePipe, SalaryPipe, TitlecaseTextPipe } from "./pipes";
             <td>{{ employee.department }}</td>
             <td>{{ employee.role | titlecaseText }}</td>
             <td>{{ employee.salary | salary }}</td>
+            <td>{{ employee.salary | bonus:12 | salary }}</td>
             <td>{{ employee.joinDate | employeeDate }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="7" class="empty">No employees found.</td></tr>
+          <tr><td colspan="8" class="empty">No employees found.</td></tr>
         }
       </tbody>
     </table>

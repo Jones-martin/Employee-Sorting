@@ -14,6 +14,9 @@ export class EmployeeService {
     order: "asc" | "desc";
     page: number;
     limit: number;
+    minSalary?: number;
+    maxSalary?: number;
+
   }): Observable<EmployeeResponse> {
     let params = new HttpParams()
       .set("page", filters.page)
@@ -23,6 +26,8 @@ export class EmployeeService {
 
     if (filters.search) params = params.set("search", filters.search);
     if (filters.department !== "ALL") params = params.set("department", filters.department);
+    if (filters.minSalary !== undefined) params = params.set("minSalary", filters.minSalary);
+    if (filters.maxSalary !== undefined) params = params.set("maxSalary", filters.maxSalary);
     return this.http.get<EmployeeResponse>("/api/employees", { params });
   }
 }

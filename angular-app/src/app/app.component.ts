@@ -24,6 +24,8 @@ export class AppComponent implements OnInit {
   order: "asc" | "desc" = "desc";
   page = 1;
   limit = 10;
+  minSalary?: number;
+  maxSalary?: number;
 
   ngOnInit(): void {
     this.loadEmployees();
@@ -38,7 +40,9 @@ export class AppComponent implements OnInit {
       sortBy: this.sortBy,
       order: this.order,
       page: this.page,
-      limit: this.limit
+      limit: this.limit,
+      minSalary: this.minSalary,
+      maxSalary: this.maxSalary
     }).subscribe({
       next: response => {
         this.response = response;
@@ -57,6 +61,8 @@ export class AppComponent implements OnInit {
     this.sortBy = "salary";
     this.order = "desc";
     this.page = 1;
+    this.minSalary = undefined;
+    this.maxSalary = undefined;
     this.loadEmployees();
   }
 

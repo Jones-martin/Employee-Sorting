@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from "@angular/core";
+import { Employee } from "./employee.model";
 
 @Pipe({ name: "salary", standalone: true, pure: true })
 export class SalaryPipe implements PipeTransform {
@@ -26,5 +27,24 @@ export class EmployeeDatePipe implements PipeTransform {
 export class TitlecaseTextPipe implements PipeTransform {
   transform(value: string): string {
     return value.toLowerCase().replace(/\b\w/g, character => character.toUpperCase());
+  }
+}
+
+@Pipe({ name: "bonus", standalone: true, pure: true })
+export class BonusPipe implements PipeTransform {
+  transform(value: number, percentage = 12): number {
+    return value + (value * percentage) / 100;
+  }
+}
+
+@Pipe({ name: "employeeFilter", standalone: true, pure: false })
+export class ImpureEmployeeFilterPipe implements PipeTransform {
+  transform(employees: Employee[], search = ""): Employee[] {
+    const query = search.trim().toLowerCase();
+    if (!query) return employees;
+    return employees.filter(employee =>
+      [employee.name, employee.department, employee.role, employee.email]
+        .some(value => value.toLowerCase().includes(query))
+    );
   }
 }

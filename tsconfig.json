@@ -8,15 +8,15 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
-    "module1_backend_api.ts",
-    "module2_formatting_pipes.ts",
-    "module3_filter_sort_pipes.ts",
-    "module4_chaining_reporting.ts",
-    "module5_reporting_dashboard.ts",
-    "run_all_modules.ts",
+    "backend_api.ts",
+    "formatting_pipes.ts",
+    "filter_sort_pipes.ts",
+    "chaining_reporting.ts",
     "start_server.ts"
   ]
 }
